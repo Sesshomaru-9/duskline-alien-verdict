@@ -19,12 +19,24 @@ ENTRY = (
 )
 
 
+def _sentences(text: str) -> int:
+    """Number of sentences: split on '. ' boundaries, ignoring a
+    trailing full stop, so abbreviations inside a sentence do not
+    inflate the count."""
+    body = text.strip()
+    if body.endswith("."):
+        body = body[:-1]
+    return len(body.split(". ")) if body else 0
+
+
 def _valid(text: str) -> bool:
     if not text or text.strip() == "":
         return False
     if len(text) > 250:
         return False
-    if text.count(".") > 2:
+    if _sentences(text) > 2:
+        return False
+    if not text.strip().endswith("."):
         return False
     if "\n" in text or "\r" in text:
         return False
